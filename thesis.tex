@@ -1,0 +1,489 @@
+\documentclass[12pt]{article}
+
+% Packages
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{ragged2e}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{float}
+\usepackage[backend=biber,style=authoryear,sorting=nyt]{biblatex}
+
+\addbibresource{bibliography.bib}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=blue,
+    urlcolor=blue
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+
+\begin{document}
+
+%==============================================================
+% TITLE PAGE
+%==============================================================
+\thispagestyle{empty}
+\setlength\headheight{0pt}
+\begin{center}
+
+\begin{center}
+\includegraphics[width=0.65\linewidth]{images/TUD_Logo.png}
+\end{center}
+
+\vspace{0.25cm}
+{\scshape\LARGE TU Dublin, Tallaght Campus \par}
+\vspace{0.25cm}
+{\scshape\Large BSc Computer Science \par}
+\vspace{0.5cm}
+
+{\Large\bfseries Towards Trustworthy AI in Financial Compliance: A Study of Explainable Graph Neural Networks Using Elliptic2 \par}
+
+\vspace{0.5cm}
+{\Large\itshape Neri Carcasci \par}
+Department of Computing
+\vspace{0.25cm}
+
+\vspace{1cm}
+Supervised by\par
+Dr. [Supervisor Name] \\
+Department of Computing\par
+\vspace{1.5cm}
+\large
+\today
+
+\end{center}
+
+\clearpage
+\restoregeometry
+\justify
+
+%==============================================================
+% DECLARATION
+%==============================================================
+\section*{Declaration}
+I hereby certify that the material, which I now submit for assessment on the programmes of study leading to the award of Bachelor of Science, is entirely my own work and has not been taken from the work of others except to the extent that such work has been cited and acknowledged within the text of my own work. No portion of the work contained in this thesis has been submitted in support of an application for another degree or qualification to this or any other institution.
+
+\vspace{2cm}
+\begin{flushright}
+-----------------------------------\\
+Neri Carcasci\\
+\today
+\end{flushright}
+\pagebreak
+
+%==============================================================
+% ACKNOWLEDGEMENTS
+%==============================================================
+\section*{Acknowledgements}
+% TODO: write acknowledgements (supervisor, family, etc.) - keep to one page
+\pagebreak
+
+%==============================================================
+% FIGURES, TABLES, TOC
+%==============================================================
+\listoffigures
+\pagebreak
+
+\listoftables
+\pagebreak
+
+\tableofcontents
+\pagebreak
+
+%==============================================================
+% ABSTRACT (max 250 words)
+%==============================================================
+\section*{Abstract}
+% TODO: abstract, 250 words max
+% - problem framing (AML scale, false positive burden, interpretability gap)
+% - method: explainable GNN for subgraph classification on Elliptic2
+% - headline result: GATv2 + attention pool, PR-AUC 0.520
+% - framing vs Bellei et al. 2024: node features outperform structure-only baseline
+% - explainability: IG vs Shapley agreement, GNNExplainer fidelity, attention extraction
+% - contribution: operating-point analysis, reproducible pipeline, ALTAI assessment
+\pagebreak
+
+%==============================================================
+% 1. INTRODUCTION (max 500 words)
+%==============================================================
+\section{Introduction}
+
+\subsection{Problem and motivation}
+% TODO:
+% - €1.7T laundered annually (UNODC 2024), US\$85B compliance cost EMEA 2023 (LexisNexis)
+% - false positive burden on analysts, 95\%+ alert rates in production systems
+% - regulatory pressure toward interpretable ML (EU AI Act, FATF guidance)
+
+\subsection{Research question and objectives}
+% TODO:
+% - central research question
+% - four objectives: (i) GNN vs classical baselines, (ii) architecture selection via Optuna,
+%   (iii) multi-tier explainability with fidelity, (iv) ALTAI and production
+
+\subsection{Contributions and thesis structure}
+% TODO:
+% - 4 to 5 contribution bullets
+% - one-paragraph roadmap to remaining sections
+
+\pagebreak
+
+%==============================================================
+% 2. LITERATURE REVIEW
+%==============================================================
+\section{Literature Review}
+
+\subsection{AML on blockchain: from rules to graphs}
+% TODO:
+% - expert systems and rule-based AML
+% - classical ML era (Random Forest, XGBoost) on Elliptic1 (Weber et al. 2019)
+% - deep learning: LSTM and sequence models (Asiri et al. 2025)
+% - shift to GNNs as relational reasoning becomes primary
+
+\subsection{GNN architectures for graph and subgraph classification}
+% TODO:
+% - message passing framework
+% - GCN (Kipf \& Welling 2017)
+% - GraphSAGE (Hamilton et al. 2017) with inductive sampling
+% - GAT and GATv2 (Velickovic et al. 2018, Brody et al. 2022) dynamic attention
+% - NNConv (Gilmer et al. 2017) edge feature integration and parameterisation cost
+% - pooling: max, mean, attention (Li et al. 2016), SortPool, Set2Set
+% - JumpingKnowledge (Xu et al. 2018)
+
+\subsection{Subgraph-level versus node-level AML}
+% TODO:
+% - Elliptic1 as node classification benchmark
+% - Elliptic++ two-layer address/transaction structure
+% - Elliptic2 as subgraph classification (Bellei et al. 2024)
+% - why subgraph granularity fits AML investigation workflows
+
+\subsection{Explainability for GNNs}
+% TODO:
+% - taxonomy: feature-based vs structure-based, local vs global, model-agnostic vs graph-native
+% - feature attribution: LIME, SHAP, Integrated Gradients, GraphLIME
+% - structural explainers: GNNExplainer, PGExplainer, SubgraphX, GraphMask
+% - counterfactual: CF-GNNExplainer (Lucic et al. 2022)
+% - fidelity, sparsity, stability (Agarwal, Kim, Zitnik 2023)
+
+\subsection{Gaps and positioning}
+% TODO:
+% - no published subgraph classification work on Elliptic2 uses node features
+% - limited empirical evaluation of structural explainers on small AML subgraphs
+% - lack of operating-point analysis tied to analyst workflows
+
+\subsection{Regulatory context}
+% TODO:
+% - EU AI Act high-risk classification for financial compliance
+% - ALTAI seven requirements
+% - FATF Recommendations on risk-based approach
+
+\pagebreak
+
+%==============================================================
+% 3. DATASET SELECTION
+%==============================================================
+\section{Dataset Selection}
+
+\subsection{Options considered}
+% TODO: compare Elliptic1, Elliptic++, Elliptic2, AMLSim, IBM AML (Altman et al. 2023)
+% - scale, realism, label quality, subgraph structure, availability
+
+\subsection{Rationale for Elliptic2}
+% TODO:
+% - scale: 49M node background graph
+% - realism: derived from real Bitcoin transactions
+% - subgraph-level labels match AML investigation granularity
+% - authority: MIT CSAIL, IBM Watson AI Lab, Elliptic
+
+\subsection{Dataset properties and limitations}
+% TODO:
+% - insert Table with: nodes, edges, subgraphs, features, class counts
+% - discuss class imbalance (2.27\%)
+% - limitation 1: anonymised binned features limit semantic interpretability
+% - limitation 2: no temporal metadata in the labelled universe
+% - limitation 3: no protected attributes for fairness auditing
+
+\pagebreak
+
+%==============================================================
+% 4. DATA PRE-PROCESSING
+%==============================================================
+\section{Data Pre-processing}
+
+\subsection{Pipeline overview}
+% TODO: figure showing raw CSVs -> processed arrays -> PyG Data objects
+% - mention wb01 as the reproducible entry point
+
+\subsection{Graph construction}
+% TODO:
+% - labelled subgraph universe extraction
+% - edge closure check (edges only between labelled nodes)
+% - feature alignment from background graph to labelled clIds
+% - concrete counts: 444,521 labelled nodes, 367,137 edges, 121,810 subgraphs
+
+\subsection{Feature treatment}
+% TODO:
+% - node features: 43 binned ordinal integers, cardinality 3 to 99
+% - edge features: 95 continuous, 44\% mean zero-rate, 52 dense + 43 sparse
+% - justify leaving ordinal features un-standardised
+
+\subsection{Splitting strategy}
+% TODO:
+% - component-level stratified 80/10/10
+% - explicit argument against node-level splits (leakage)
+% - splits persisted as JSON and reused across all experiments
+
+\subsection{Class imbalance handling}
+% TODO:
+% - inverse-frequency weighted cross-entropy, 43:1 ratio
+% - justify over SMOTE, ROS, focal loss
+
+\subsection{Reproducibility artifacts}
+% TODO:
+% - list outputs from wb01: edge\_index.npy, node\_features.npy, splits.json, feature\_stats\_train.json
+% - note on fixed seeds and deterministic mode
+% - note that feature stats computed on train only, applied to val and test
+
+\pagebreak
+
+%==============================================================
+% 5. MODEL DEVELOPMENT
+%==============================================================
+\section{Model Development}
+
+\subsection{Problem formulation}
+% TODO:
+% - formal definition: subgraph classification, connected components, label space
+% - evaluation protocol declared (PR-AUC primary, ROC-AUC, F1, confusion matrix)
+
+\subsection{Message-passing framework}
+% TODO:
+% - generic message passing equation
+% - UPDATE, MESSAGE, AGGREGATE operators
+
+\subsection{Architectures tested}
+% TODO:
+% - GCN (symmetric normalisation)
+% - GraphSAGE (self + neighbourhood split, mean aggregator)
+% - GATv2 (dynamic attention, equation)
+% - NNConv (edge network)
+% - per-architecture equations in LaTeX
+
+\subsection{Pooling and refinement strategies}
+% TODO:
+% - global max pool
+% - attention pool (GlobalAttention gate network)
+% - JumpingKnowledge (cat, max)
+
+\subsection{Training protocol}
+% TODO:
+% - class-weighted cross entropy (derivation of weights)
+% - Adam, learning rate and decay, batch size 256
+% - early stopping on validation PR-AUC, patience 15
+% - fixed seed, cudnn.deterministic=True
+
+\subsection{Hyperparameter search}
+% TODO:
+% - Optuna TPE + MedianPruner
+% - search spaces per phase (table)
+% - fANOVA importance
+
+\subsection{Experimental phases and rationale}
+% TODO:
+% - wb02: baselines
+% - wb03: systematic architecture comparison
+% - wb03b: refinement (JK, attention pool)
+% - wb03c: edge feature integration (abandoned with pre-registered stopping rule)
+% - frame wb03c abandonment as methodological discipline
+
+\subsection{Explainability methodology}
+% TODO:
+% - Tier 0: stratified sample of 200 subgraphs across quadrants (TP\_confident, TP\_borderline, TN\_near, TN\_random, FP, FN) and size buckets
+% - Tier 1: Integrated Gradients (Captum) and KernelSHAP, baselines and hyperparameters
+% - Tier 2: GNNExplainer, GATv2 attention extraction, SubgraphX
+% - fidelity definitions (Fidelity+, Fidelity-), sparsity, Jaccard agreement
+
+\pagebreak
+
+%==============================================================
+% 6. PERFORMANCE AND MODEL OUTCOME
+%==============================================================
+\section{Performance and Model Outcome}
+
+\subsection{Baseline results}
+% TODO:
+% - logistic regression on pooled features: PR-AUC 0.154
+% - default GraphSAGE: PR-AUC 0.401
+% - 2.6x jump confirms GNN value
+% - small comparison table
+
+\subsection{Architecture comparison}
+% TODO:
+% - wb03 tuned results table (GraphSAGE, GCN, GATv2)
+% - fANOVA importance: learning rate dominates (~0.44)
+% - observation: all architectures converged on max pooling
+
+\subsection{Architectural refinements}
+% TODO:
+% - wb03b ablation: max pool baseline, attention pool, JK cat, attention + JK
+% - final model: GATv2 + attention pool, PR-AUC 0.520
+% - report the val-test discrepancy honestly (mild HPO overfitting)
+
+\subsection{Abandoned experiments}
+% TODO:
+% - wb03c NNConv edge features
+% - short explanation of parameterisation cost and small-subgraph mismatch
+% - pre-registered stopping rule triggered
+
+\subsection{Final model performance}
+% TODO:
+% - confusion matrix at operating threshold
+% - precision / recall / F1 / FPR / alert rate
+% - justification for high operating threshold (precision-first for analyst workflows)
+
+\subsection{Feature attribution results}
+% TODO:
+% - IG vs Shapley global Spearman 0.976, per-sample median 0.947
+% - top-15 ranking comparison table
+% - class-discriminative features: F23, F27, F35, F19, F29 (signed differences)
+% - note F35 / F19 have higher attribution on licit, not suspicious (important nuance)
+% - TP stability: F23 in 100\% of TP top-5, F35 in 93\%
+
+\subsection{Structural explanation results}
+% TODO:
+% - GNNExplainer: Fidelity+ 0.095 +/- 0.187, 62\% positive fraction
+% - GATv2 attention extraction: layer attentions and pool gate scores
+% - SubgraphX: 50 samples, median 3 nodes in explanation (ratio 0.47)
+% - cross-method Jaccard: attention vs GNNExplainer 0.14 (different views)
+
+\subsection{Subgroup analysis}
+% TODO:
+% - fidelity by subgraph size (2, 3, 4+ nodes)
+% - fidelity by prediction quadrant: FP 0.184 strongest, TN\_random -0.06
+% - interpret: model relies more heavily on features it can point to in FP cases
+
+\pagebreak
+
+%==============================================================
+% 7. ETHICAL AND BIAS ASSESSMENT
+%==============================================================
+\section{Ethical and Bias Assessment}
+% existing draft covers this, lift and tighten per notes
+
+\subsection{Human agency and oversight}
+% TODO: decision-support framing, threshold 0.918, explanation-supported override
+
+\subsection{Technical robustness and safety}
+% TODO: Optuna with pruning, held-out test set, leakage-safe splits, class weighting, multi-method cross validation
+
+\subsection{Privacy and data governance}
+% TODO: anonymised features, no PII, research licence, leakage-safe preprocessing
+
+\subsection{Transparency}
+% TODO: layered explainability, cross-method agreement, hard transparency ceiling from anonymisation
+
+\subsection{Diversity, non-discrimination and fairness}
+% TODO: no protected attributes available; structural pattern: 28/40 FP in 2-node subgraphs; monitoring recommendation for production
+
+\subsection{Environmental and societal well-being}
+% TODO: ~75 GPU-hours, ~43 kWh, ~14 kg CO2; societal case for interpretable AML
+
+\subsection{Accountability}
+% TODO: reproducible pipeline, per-prediction explanations, open limitation reporting
+
+% TODO: insert ALTAI summary table from existing draft
+
+\pagebreak
+
+%==============================================================
+% 8. PRODUCTION
+%==============================================================
+\section{Production}
+% existing draft covers this, lift and tighten per notes
+
+\subsection{Migration approach}
+% TODO: research notebooks to production pipeline, two-stage plan
+
+\subsection{Demonstration deployment}
+% TODO: thesis.neri.wtf, React / Vite / Tailwind, Vercel hosting, six views, CPU-only inference <10ms
+
+\subsection{Proposed enterprise architecture}
+% TODO: four Azure layers (ingestion, serving, monitoring, retraining)
+% - diagram reference
+% - Event Hubs, AKS, Application Insights, Azure ML
+
+\subsection{Production validation strategy}
+% TODO: inference regression test, metric benchmarking, explanation consistency test
+
+\subsection{Regulatory considerations}
+% TODO: EU AI Act high-risk AI, ALTAI alignment, structured per-prediction explanation reports
+
+\subsection{Cost and feasibility estimate}
+% TODO: per-1000-classification cost, latency budget, throughput assumptions
+
+\pagebreak
+
+%==============================================================
+% 9. CONCLUSION, DISCUSSION, FUTURE WORK (max 1000 words)
+%==============================================================
+\section{Conclusion, Discussion and Future Work}
+
+\subsection{Summary of contributions}
+% TODO: 4-5 concrete bullets
+
+\subsection{Discussion of limitations}
+% TODO:
+% - node-features-only comparison vs GLASS is not perfectly matched
+% - anonymised features bound interpretability from above
+% - explanation fidelity variance is high (treat individual explanations as indicative)
+% - no fairness audit possible without protected attributes
+% - structural bias toward 2-node FPs is a real operational concern
+
+\subsection{Future work}
+% TODO:
+% - combine node features with background graph (the natural next experiment)
+% - evaluate GraphMask or counterfactual explainers as alternatives
+% - temporal-aware variants if temporal data becomes available
+% - human-in-the-loop evaluation with compliance analysts
+% - fairness audit on a dataset with protected attributes
+
+\subsection{Closing remarks}
+% TODO: return to the research question, answer it directly
+
+\pagebreak
+
+%==============================================================
+% APPENDICES
+%==============================================================
+\section{Appendices}
+
+\subsection{Appendix A: Full Optuna search spaces}
+% TODO: tables for wb03, wb03b, wb03c
+
+\subsection{Appendix B: Complete confusion matrices}
+% TODO: all models, all phases
+
+\subsection{Appendix C: Fidelity distributions by quadrant and size}
+% TODO: extended tables from extendedtables.pdf
+
+\subsection{Appendix D: Code repository guide}
+% TODO: directory structure, how to reproduce results, notebook order
+
+\pagebreak
+
+%==============================================================
+% REFERENCES
+%==============================================================
+\printbibliography
+
+\end{document}
